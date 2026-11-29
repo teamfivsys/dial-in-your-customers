@@ -371,4 +371,183 @@ Listings that place a WhatsApp link next to real business details. Every KDial l
     readTime: "5 min read",
     featured: false
   }
+,
+  {
+    slug: "best-electricals-and-plumbers-in-kochi",
+    title: "Electricians and Plumbers in Kochi: Where to Find Verified Options",
+    excerpt: "KDial currently lists dozens of Kochi electricals and plumbing businesses with direct contact details. Here is how to pick the right one for your job.",
+    content: `
+# Electricians and Plumbers in Kochi: Where to Find Verified Options
+
+Looking for a reliable electrician or plumber in Kochi? KDial's live directory currently carries dozens of Kochi electrical and plumbing listings — including firms like Electrician and Plumber Cochin, AJ Plumbing, and Jaya Electricals and Plumbing — each with real contact details you can call or WhatsApp directly.
+
+## Why this category matters in Kochi
+
+Electrical faults and plumbing leaks are the two most common home-service emergencies in Ernakulam. Kochi's housing stock — from apartments in Edappally and Kadavanthra to older homes in central Kochi — means many jobs are small repairs rather than full replacements: a tripping MCB, a blocked line, a water-heater service. The right provider for a ₹500 repair is not always the right provider for a full rewiring or a bathroom refit.
+
+## What to check before you call
+
+- **Scope of work** — a licensed electrician for new circuits, a plumber for concealed leaks. Ask what the job actually involves before agreeing a price.
+- **Service area** — many Kochi firms cover all of Ernakulam; some focus on specific localities. Confirm they cover yours.
+- **Availability** — urgent faults (sparking, burst pipes) need same-day response; planned work can wait for a better slot.
+- **References** — ask for a recent similar job in your neighbourhood.
+
+## How to browse verified options on KDial
+
+- Browse the [live Kochi directory](/business-directory-kochi) and filter by what you need.
+- Call or WhatsApp the business directly — KDial does not resell your enquiry to competitors.
+- Compare two or three listings on scope and service area before booking.
+
+For a live example of a complete listing, see [Element Builders](/element-builders).
+
+## FAQ
+
+**Is browsing KDial free?** Yes — searching and browsing are free. Businesses are reviewed before their listings go public.
+
+**Can I get an electrician or plumber through KDial?** Yes. Browse published listings in the [Kochi directory](/business-directory-kochi) and contact the business directly by call or WhatsApp.
+
+**Do you list services outside Kochi?** KDial started with Kochi in Ernakulam district and is adding listings across Kerala. Browse the [full directory](/directory) to see what is live today.
+`,
+    date: "2026-11-29",
+    author: "KDial Team",
+    category: "Guides",
+    keywords: ["electricians in Kochi", "plumbers in Kochi", "best plumbers in Kochi", "electrician and plumber Kochi"],
+    readTime: "5 min read",
+    featured: false
+  },
+  {
+    slug: "how-to-list-your-business-on-kdial",
+    title: "How to List Your Business on KDial (Step-by-Step)",
+    excerpt: "KDial is a live Kerala directory with 129 published listings. Here is exactly how a Kochi business gets listed — what to send, what happens next, and how long review takes.",
+    content: `
+# How to List Your Business on KDial (Step-by-Step)
+
+KDial is a live Kerala business directory with 129 published listings, starting with Kochi in Ernakulam district. Any genuine Kerala business can list — here is the exact process.
+
+## The short answer
+
+Submit your business name, category, locality and contact details at [kdial.in/submit-business](/submit-business). KDial reviews every submission before it goes public, then publishes your listing with a direct call and WhatsApp contact.
+
+## Step 1: Prepare your details
+
+- Business name and category (use the term customers actually search for)
+- Locality — the neighbourhood you serve, for example Edappally, Kakkanad or Kadavanthra
+- A phone number you answer during business hours
+- A short description of what you do and the areas you cover
+
+## Step 2: Submit on kdial.in
+
+Open [List Your Business](/submit-business), fill in the form, and submit. The form opens WhatsApp with your details pre-filled — you send them with one tap. No app download, no account needed.
+
+## Step 3: Review and go live
+
+KDial reviews your details to keep the directory trustworthy. Only verified listings appear in search and in the [live directory](/directory). For a live example of a finished listing, see [Element Builders](/element-builders).
+
+## Step 4: Get found
+
+Once live, your listing appears when customers search for your category in your locality — for example "plumber in Kochi" or "car service near me". Customers contact you directly by call or WhatsApp; KDial does not sell your enquiries to competitors.
+
+## FAQ
+
+**Is browsing KDial free?** Yes. Browsing is free for customers. Listing is for genuine Kerala businesses that pass review.
+
+**How long does review take?** KDial reviews submissions before anything goes public. Submit complete details — name, category, locality, contact — to avoid delays.
+
+**Can I edit my listing later?** Yes. Message KDial on WhatsApp with your changes and the team will update the listing.
+`,
+    date: "2026-11-29",
+    author: "KDial Team",
+    category: "Guides",
+    keywords: ["list my business KDial", "KDial business listing", "list business Kochi directory", "Kerala business directory submit"],
+    readTime: "4 min read",
+    featured: true
+  },
+  {
+    slug: "dentists-in-kochi-how-to-choose",
+    title: "Dentists in Kochi: How to Choose a Dental Clinic",
+    excerpt: "Kochi has dozens of dental clinics on KDial, from Edappally to Vyttila. Here is how to compare them on treatment, distance and contact — before you book.",
+    content: `
+# Dentists in Kochi: How to Choose a Dental Clinic
+
+Kochi has dozens of dental clinics listed on KDial, including practices in Edappally, Vyttila, Murinjapalam and across Ernakulam. You can browse them all in the [live Kochi directory](/business-directory-kochi) and contact clinics directly by call or WhatsApp.
+
+## Start with the treatment you need
+
+Dental clinics in Kochi typically specialise: general dentistry and cleaning, orthodontics (braces and clear aligners), implants, cosmetic dentistry, or family dental care. Many KDial listings name their specialities — for example clinics focused on invisible aligners and orthodontic braces, or general family practices. Match the listing to your treatment before comparing prices.
+
+## What to compare
+
+- **Treatment match** — the clinic's listed specialities versus what you need.
+- **Distance** — a clinic in Edappally is not convenient if you live in Kadavanthra. Filter by locality.
+- **First consultation** — ask what an initial visit covers and whether a treatment plan is included.
+- **Contact** — KDial listings carry the clinic's own number, so you can ask directly instead of through a call centre.
+
+## Good questions to ask on the first call
+
+- Do you treat my specific issue, and how many sessions does it usually take?
+- What does the first consultation include?
+- Do you offer a written estimate before starting?
+- What are your working hours and appointment wait times?
+
+## Browse and contact
+
+Start in the [live directory](/directory), shortlist two or three clinics by treatment and locality, then call or WhatsApp them directly. For a live example of a complete business listing, see [Element Builders](/element-builders) — the same profile format applies to clinics.
+
+## FAQ
+
+**Is browsing KDial free?** Yes — searching and browsing clinics is free.
+
+**How do I find a dentist near me in Kochi?** Browse the [Kochi directory](/business-directory-kochi), filter by locality, and contact clinics directly.
+
+**Does KDial charge a commission on bookings?** No. KDial connects you directly with the business — no booking commission, no lead fees.
+`,
+    date: "2026-11-29",
+    author: "KDial Team",
+    category: "Guides",
+    keywords: ["dentists in Kochi", "dental clinic Kochi", "best dental clinic Kochi", "dentist Edappally"],
+    readTime: "5 min read",
+    featured: false
+  },
+  {
+    slug: "car-workshops-in-kochi-guide",
+    title: "Car Workshops in Kochi: A Practical Guide to Choosing One",
+    excerpt: "From multibrand service centres to 24x7 car workshops, KDial lists dozens of Kochi garages. Use this guide to match your car, your problem and your budget.",
+    content: `
+# Car Workshops in Kochi: A Practical Guide to Choosing One
+
+KDial lists dozens of car workshops across Kochi — from multibrand service centres and premium car-service centres to 24x7 workshops in Edappally and Kadavanthra. Browse them in the [live Kochi directory](/business-directory-kochi) and contact garages directly by call or WhatsApp.
+
+## Match the workshop to the job
+
+- **Routine service** — oil, filters, brakes: any well-reviewed multibrand workshop will do.
+- **Diagnostics and decarbonisation** — look for workshops that advertise engine diagnostics or decarbonisation.
+- **Emergency breakdown** — a 24x7 or day-and-night service matters more than brand.
+- **Premium cars** — dedicated premium car-service centres usually carry the right tools and parts.
+
+## What to ask before you drop the car
+
+- Which brands do you service regularly?
+- Is the estimate written, and does it separate parts from labour?
+- What is the turnaround for this job?
+- Do you collect and drop the car, or offer a waiting area?
+
+## How KDial helps you choose
+
+Every KDial listing is reviewed before it goes public, and customers contact the garage directly — your enquiry is not shared with other workshops. Start with the [live directory](/directory), filter by your locality (Edappally, Ernakulam, Kadavanthra), and shortlist two or three workshops before calling. For a live example of a finished listing, see [Element Builders](/element-builders).
+
+## FAQ
+
+**Is browsing KDial free?** Yes, browsing and searching are free.
+
+**Can I find a 24x7 car workshop in Kochi on KDial?** Yes — browse the [Kochi directory](/business-directory-kochi) and look for 24x7 and day-and-night service listings.
+
+**Does KDial charge commission on car service?** No. You contact the workshop directly; KDial takes no booking commission.
+`,
+    date: "2026-11-29",
+    author: "KDial Team",
+    category: "Guides",
+    keywords: ["car workshops in Kochi", "car service Kochi", "24x7 car workshop Kochi", "best car garage Ernakulam"],
+    readTime: "5 min read",
+    featured: false
+  },
 ];
