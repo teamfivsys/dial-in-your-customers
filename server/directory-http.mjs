@@ -108,7 +108,8 @@ export async function renderSitemapHttp({env=process.env,fetcher=fetch,directory
   const slugs=[...new Set(records.map(b=>b.slug))].sort();
   const shortMap=buildShortMap(slugs);
   const shorts=[...new Set(slugs.map(s=>shortMap.get(s) ?? s))].sort();
-  const paths=['/',...(shorts.length?['/directory']:[]),...shorts.map(s=>`/${s}`)];
+  const BLOG_SLUGS=["best-marketing-strategies-kerala-shops","how-local-businesses-rank-google-kerala","how-to-get-customers-kerala-business","kdial-vs-justdial-kerala-businesses","why-paid-business-listings-work-better","best-business-directories-in-kerala","how-to-list-your-business-online-in-kerala","how-local-seo-helps-kerala-businesses","how-to-get-more-customers-in-kochi","get-found-on-google-kerala-businesses","why-kerala-businesses-need-online-presence","business-listing-vs-google-business-profile","how-customers-find-local-businesses-in-kerala","local-seo-guide-kerala-businesses","whatsapp-enquiries-kerala-businesses","best-electricals-and-plumbers-in-kochi","how-to-list-your-business-on-kdial","dentists-in-kochi-how-to-choose","car-workshops-in-kochi-guide"];
+  const paths=['/',...(shorts.length?['/directory']:[]),'/blog',...BLOG_SLUGS.map(s=>`/blog/${s}`),...shorts.map(s=>`/${s}`)];
   if(paths.length>50000)throw new Error('Sitemap index required');
   const body=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p=>`  <url><loc>https://kdial.in${escape(p)}</loc></url>`).join('\n')}\n</urlset>\n`;
   return {status:200,headers,body};
