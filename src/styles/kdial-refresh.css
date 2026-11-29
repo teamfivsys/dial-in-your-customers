@@ -267,14 +267,12 @@
   .kd-site .kd-energy-founder{padding-top:36px;padding-bottom:36px}
 }
 
-/* Founder banner person photo — original Kerala business owner, 29 Nov 2026. Not a testimonial; decorative shop-owner portrait beside copy. */
-.kd-site .kd-energy-founder .kd-founder{grid-template-columns:1.15fr 0.85fr 1fr;gap:32px;align-items:center}
-.kd-founder-photo{margin:0;width:100%;max-width:320px;justify-self:center;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px #00000040;outline:3px solid #ffffff24}
-.kd-founder-photo img{display:block;width:100%;height:340px;object-fit:cover;object-position:center 22%}
-@media(max-width:900px){.kd-site .kd-energy-founder .kd-founder{grid-template-columns:1fr 1fr;gap:28px}.kd-founder-photo{max-width:280px}.kd-founder-photo img{height:300px}}
-@media(max-width:600px){.kd-site .kd-energy-founder .kd-founder{grid-template-columns:1fr;gap:20px}.kd-founder-photo{max-width:none;height:184px}.kd-founder-photo img{height:184px;object-position:center 30%}}
-
-/* Top-hero person photo — preview only, 29 Nov 2026. Banner strip in top hero under search/buttons. */
-.kd-hero-photo{margin:4px 0 0;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 18px 42px #123b731f}
-.kd-hero-photo img{display:block;width:100%;height:230px;object-fit:cover;object-position:center 28%}
-@media(max-width:600px){.kd-hero-photo img{height:170px;object-position:center 32%}}
+/* Hero ambassador — original Kerala shop-owner portrait beside the headline, preview only, 29 Nov 2026. */
+.kd-hero-top{display:flex;gap:30px;align-items:flex-start}
+.kd-hero-top .kd-hero-copy{flex:1 1 auto;min-width:0;max-width:none;margin:0;text-align:left}
+.kd-hero-top .kd-hero-copy .kd-intro{margin-bottom:0}
+.kd-hero-ambassador{margin:0;flex:0 0 300px;border-radius:22px;overflow:hidden;box-shadow:0 22px 48px #123b7326;outline:1px solid #e4ebf3}
+.kd-hero-ambassador img{display:block;width:100%;height:360px;object-fit:cover;object-position:center 20%}
+.kd-hero-actions{margin-top:26px}
+@media(max-width:900px){.kd-hero-ambassador{flex-basis:240px}.kd-hero-ambassador img{height:300px}}
+@media(max-width:600px){.kd-hero-top{gap:16px}.kd-hero-ambassador{flex-basis:118px;border-radius:16px}.kd-hero-ambassador img{height:158px;object-position:center 25%}.kd-hero-actions{margin-top:20px}}
