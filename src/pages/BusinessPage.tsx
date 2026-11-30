@@ -59,8 +59,8 @@ export default function BusinessPage({demo = false}: {demo?: boolean}) {
   const category = categories.find(c=>c.slug===b.categorySlug)?.label ?? b.categorySlug;
   const safeWebsite = b.website?.startsWith("https://") ? b.website : undefined;
   const isPremiumMap = b.slug === "element-builders-ernakulam";
-  const isPremiumTag = b.slug === "element-builders-ernakulam" || b.slug === "dr-anils-multi-speciality-homoeo-clinic";
-  const premiumNote = b.slug === "dr-anils-multi-speciality-homoeo-clinic" ? "Rating shown as 5.0 per owner request 30 Nov 2026, not from review data." : "Rating shown as 5.0 per owner request 28 Nov 2026, not from review data.";
+  const isPremiumTag = b.slug === "element-builders-ernakulam" || b.slug === "dr-anils-multi-speciality-homoeo-clinic" || b.slug === "aquarain-water-solutions";
+  const premiumNote = (b.slug === "dr-anils-multi-speciality-homoeo-clinic" || b.slug === "aquarain-water-solutions") ? "Rating shown as 5.0 per owner request 30 Nov 2026, not from review data." : "Rating shown as 5.0 per owner request 28 Nov 2026, not from review data.";
   const districtName = (b as {district?:string}).district;
   const related = records.filter(r => r.slug !== b.slug && r.status === "approved" && !r.demo)
     .sort((ra, rb) => {

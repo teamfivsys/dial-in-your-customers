@@ -11,7 +11,7 @@ import DemoNotice from "@/components/directory/DemoNotice";
 import NotFound from "./NotFound";
 
 const PREMIUM_SLUG = "element-builders-ernakulam";
-const PREMIUM_SLUGS = ["element-builders-ernakulam", "dr-anils-multi-speciality-homoeo-clinic"];
+const PREMIUM_SLUGS = ["element-builders-ernakulam", "dr-anils-multi-speciality-homoeo-clinic", "aquarain-water-solutions"];
 const PREMIUM_MAP = "https://share.google/IsLWPE44dciWHYVw4";
 function mapsHref(slug: string, address?: string) {
   if (slug === PREMIUM_SLUG) return PREMIUM_MAP;
