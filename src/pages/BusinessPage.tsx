@@ -79,7 +79,7 @@ export default function BusinessPage({demo = false}: {demo?: boolean}) {
   };
 
   const safeMaps = isPremium ? "https://share.google/IsLWPE44dciWHYVw4" : (b.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.address}, Kochi`)}` : undefined);
-  const shareText = `${b.name} on KDial — ${canonicalUrl}`;
+  const shareText = `${b.name} on KDial`;
   const handleShare = async () => {
     const url = canonicalUrl;
     const text = shareText;
