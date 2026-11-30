@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, MapPin, ArrowRight, ArrowUpRight, Store, Facebook, Instagram } from "lucide-react";
+import { Search, MapPin, ArrowRight, ArrowUpRight, Store, Facebook } from "lucide-react";
 import Header from "@/components/landing/Header";
 import SEO from "@/components/seo/SEO";
 import StructuredData from "@/components/seo/StructuredData";
 import { trackFounderEnquiry } from "@/lib/prelaunchAnalytics";
 import { prelaunch } from "@/data/prelaunch";
 import { WHATSAPP_URL } from "@/components/landing/WhatsAppCTA";
+import InstagramIcon from "@/components/landing/InstagramIcon";
 const KDISCONNECTED = "https://wa.me/917356137106?text=" + encodeURIComponent("Hi KDial team, I want to register my business on KDial (kdial.in). Please share the next steps.");
 function FloatingWhatsApp() {
   return (<div className="kd-social-stack">
-    <a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" className="kd-social-float" aria-label="KDial on Instagram"><Instagram size={20}/></a>
+    <a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" className="kd-social-float" aria-label="KDial on Instagram"><InstagramIcon size={22}/></a>
     <a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" className="kd-social-float" aria-label="KDial on Facebook"><Facebook size={20}/></a>
     <a href={KDISCONNECTED} target="_blank" rel="noopener noreferrer" className="kd-wa-float" aria-label="WhatsApp KDial to register or enquire">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.4A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.2 1.1-1.7 1.2-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6c-.2.2-.3.4-.1.7.1.3.7 1.2 1.6 1.9 1.1 1 2 1.2 2.3 1.4.3.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.3 1.2Z"/></svg>
@@ -33,7 +34,7 @@ export function DiscoverForm({ initialQuery = "" }: {initialQuery?: string; init
   </form>;
 }
 export function SiteFooter() {
-  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><span className="kd-socials"><a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Instagram"><Instagram size={16}/></a><a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Facebook"><Facebook size={16}/></a></span><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala, starting with Kochi.</span><span>Live directory · Kochi first, Kerala next<VisitorCount/></span></div></div></footer>;
+  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><span className="kd-socials"><a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Instagram"><InstagramIcon size={17}/></a><a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Facebook"><Facebook size={16}/></a></span><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala, starting with Kochi.</span><span>Live directory · Kochi first, Kerala next<VisitorCount/></span></div></div></footer>;
 }
 export default function Index() {
   const { records } = useListings(false);

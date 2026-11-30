@@ -3,8 +3,8 @@ import {
   MessageCircle,
   Mail,
   Facebook,
-  Instagram,
 } from "lucide-react";
+import InstagramIcon from "@/components/landing/InstagramIcon";
 import { WHATSAPP_URL } from "./WhatsAppCTA";
 
 const Footer = () => {
@@ -157,7 +157,7 @@ const Footer = () => {
                   className={`${linkCls} inline-flex items-center gap-2`}
                   aria-label="Follow KDial on Instagram"
                 >
-                  <Instagram className="h-4 w-4" />
+                  <InstagramIcon size={16} />
                   Instagram
                 </a>
               </li>
