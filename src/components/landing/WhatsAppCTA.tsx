@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getVariant, logConversion, type Variant } from "@/lib/ab";
 
 const WA_MSG = encodeURIComponent(
-  "Hi KDial team, I am enquiring about the Founder Package: ₹501 for the first year and ₹701 at renewal after the first year. The one-year term starts when the listing is published. Renewal is manual and requires a new affirmative payment; there is no automatic renewal or auto-charge. Please confirm the package inclusions and payment terms. I understand KDial is pre-launch and this enquiry does not book a listing or make a payment."
+  "Hi KDial team, I am enquiring about the Founder Package: ₹501 for the first year and ₹701 at renewal after the first year. The one-year term starts when the listing is published. Renewal is manual and requires a new affirmative payment; there is no automatic renewal or auto-charge. Please confirm the package inclusions and payment terms. I understand this enquiry does not book a listing or make a payment."
 );
 export const WHATSAPP_URL = `https://wa.me/917356137106?text=${WA_MSG}`;
 

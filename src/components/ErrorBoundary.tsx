@@ -47,13 +47,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
               marginBottom: 12,
             }}
           >
-            KDial · Kerala business directory · Pre-launch
+            KDial · Kerala business directory · Live
           </p>
           <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 12px", lineHeight: 1.1 }}>
             KDial is temporarily unavailable
           </h1>
           <p style={{ maxWidth: 360, fontSize: 15, opacity: 0.8, margin: "0 0 24px" }}>
-            The page is having trouble loading. KDial is still pre-launch. The Founder Package is ₹501 for the first year and ₹701 at renewal after the first year; the one-year term starts when the listing is published. Ask us to confirm inclusions and payment terms. This enquiry does not reserve or activate a listing, or collect payment.
+            The page is having trouble loading. The KDial directory is live. The Founder Package is ₹501 for the first year and ₹701 at renewal after the first year; the one-year term starts when the listing is published. Ask us to confirm inclusions and payment terms. This enquiry does not reserve or activate a listing, or collect payment.
           </p>
           <a
             href={whatsappLink}
