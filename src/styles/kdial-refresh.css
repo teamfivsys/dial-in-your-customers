@@ -266,3 +266,4 @@
   .kd-site .kd-energy-founder .kd-price-card .kd-button{min-height:58px;font-size:16px}
   .kd-site .kd-energy-founder{padding-top:36px;padding-bottom:36px}
 }
+.kd-socials{display:inline-flex;gap:8px;align-items:center}.kd-socials a{width:34px;height:34px;border:1px solid #d8e4f4;border-radius:50%;display:grid;place-items:center;color:#155fd4;background:#fff}.kd-socials a:hover{color:#ee6b2d;border-color:#ee6b2d}.kd-footer-top .kd-socials{margin-left:auto}.kd-footer-top>a:last-child{margin-left:0}

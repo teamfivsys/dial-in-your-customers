@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, MapPin, ArrowRight, ArrowUpRight, Store } from "lucide-react";
+import { Search, MapPin, ArrowRight, ArrowUpRight, Store, Facebook, Instagram } from "lucide-react";
 import Header from "@/components/landing/Header";
 import SEO from "@/components/seo/SEO";
 import StructuredData from "@/components/seo/StructuredData";
@@ -31,7 +31,7 @@ export function DiscoverForm({ initialQuery = "" }: {initialQuery?: string; init
   </form>;
 }
 export function SiteFooter() {
-  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala, starting with Kochi.</span><span>Live directory · Kochi first, Kerala next<VisitorCount/></span></div></div></footer>;
+  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><span className="kd-socials"><a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Instagram"><Instagram size={16}/></a><a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Facebook"><Facebook size={16}/></a></span><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala, starting with Kochi.</span><span>Live directory · Kochi first, Kerala next<VisitorCount/></span></div></div></footer>;
 }
 export default function Index() {
   const { records } = useListings(false);
