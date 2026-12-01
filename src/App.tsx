@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import KDialAssistant from "@/components/KDialAssistant";
 import Index from "./pages/Index";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LegacyDirectoryRoute = lazy(() => import("./components/directory/LegacyDirectoryRoute"));
@@ -54,6 +55,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
+            <KDialAssistant />
           </BrowserRouter>
         </TooltipProvider>
       </ThemeProvider>
