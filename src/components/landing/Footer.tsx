@@ -36,7 +36,7 @@ const Footer = () => {
             />
 
             <p className="mt-3 text-sm text-muted-foreground max-w-xs">
-              Kerala's live business directory, starting with Kochi.
+              Kerala's live business directory across multiple cities.
             </p>
           </div>
 

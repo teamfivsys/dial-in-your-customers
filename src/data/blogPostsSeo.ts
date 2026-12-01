@@ -422,7 +422,7 @@ For a live example of a complete listing, see [Element Builders](/element-builde
     content: `
 # How to List Your Business on KDial (Step-by-Step)
 
-KDial is a live Kerala business directory with published listings, starting with Kochi in Ernakulam district. Any genuine Kerala business can list — here is the exact process.
+KDial is a live Kerala business directory with published listings, live across multiple cities in Kerala. Any genuine Kerala business can list — here is the exact process.
 
 ## The short answer
 

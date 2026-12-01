@@ -60,7 +60,7 @@ export default function LaunchCountdown() {
         </div>
         <div className="kd-clean-action">
           <a className="kd-clean-cta" href="#founders">Claim your Founder Package · ₹501 <ArrowRight size={16} /></a>
-          <p className="kd-clean-place"><MapPin size={13} /> Kochi first · Kerala next</p>
+          <p className="kd-clean-place"><MapPin size={13} /> Live across multiple cities · Kerala</p>
         </div>
       </div>
     </section>

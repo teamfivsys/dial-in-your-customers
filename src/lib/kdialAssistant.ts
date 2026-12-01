@@ -181,7 +181,7 @@ export function answerAssistantQuery(
   if (/(what is kdial|what is kDial|about kdial|what does kdial do)/.test(q)) {
     return {
       kind: "what_is_kdial",
-      text: "KDial is a live Kerala business directory for local shops, services and professionals, starting in Kochi, Ernakulam. Browse published listings with real contact details in the directory. Browsing is free; business listings are reviewed before they go public.",
+      text: "KDial is a live Kerala business directory for local shops, services and professionals across multiple cities and districts. Browse published listings with real contact details in the directory. Browsing is free; business listings are reviewed before they go public.",
       offerWhatsApp: true,
       suggestions,
     };
