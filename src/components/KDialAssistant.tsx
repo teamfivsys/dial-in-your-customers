@@ -5,11 +5,8 @@ import { useListings } from "@/hooks/use-listings";
 import { useDirectoryTaxonomy } from "@/hooks/use-directory-taxonomy";
 import {
   answerAssistantQuery,
-  buildLeadWhatsAppUrl,
-  isValidIndianMobile,
   type AssistantAnswer,
 } from "@/lib/kdialAssistant";
-import { WHATSAPP_URL } from "./landing/WhatsAppCTA";
 import "./kdial-assistant.css";
 
 type Msg = {
@@ -28,10 +25,6 @@ export default function KDialAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
-  const [showLead, setShowLead] = useState(false);
-  const [lead, setLead] = useState({ name: "", phone: "", message: "" });
-  const [leadError, setLeadError] = useState("");
-  const [leadDone, setLeadDone] = useState("");
   const [rateNote, setRateNote] = useState("");
   const idRef = useRef(0);
   const sentAtRef = useRef<number[]>([]);
@@ -63,7 +56,7 @@ export default function KDialAssistant() {
   useEffect(() => {
     const node = scrollRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [messages, open, showLead]);
+  }, [messages, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -109,31 +102,6 @@ export default function KDialAssistant() {
     }
     const answer = answerAssistantQuery(text.slice(0, 500), records, categoryList, localityList);
     push("assistant", answer.text, answer);
-    if (answer.offerLeadForm && answer.kind !== "listings") setShowLead(true);
-    else if (answer.offerLeadForm) setShowLead(true);
-  };
-
-  const submitLead = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = lead.name.trim();
-    const phone = lead.phone.trim();
-    const message = lead.message.trim();
-    if (name.length < 2 || name.length > 120) {
-      setLeadError("Please enter your name (2–120 characters).");
-      return;
-    }
-    if (!isValidIndianMobile(phone)) {
-      setLeadError("Enter a valid Indian mobile number, like 98765 43210.");
-      return;
-    }
-    if (message.length < 3 || message.length > 500) {
-      setLeadError("Please add a short message (3–500 characters).");
-      return;
-    }
-    setLeadError("");
-    const url = buildLeadWhatsAppUrl(name, phone, message);
-    setLeadDone("WhatsApp is opening with your enquiry ready — tap Send there to finish. Nothing is sent until you tap Send.");
-    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -192,11 +160,6 @@ export default function KDialAssistant() {
                     </a>
                   </article>
                 ))}
-                {m.answer?.offerWhatsApp && (
-                  <a className="kd-assistant-wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle size={15} aria-hidden="true" /> Talk on WhatsApp
-                  </a>
-                )}
                 {m.answer?.suggestions && (
                   <div className="kd-assistant-chips">
                     {m.answer.suggestions.map((s) => (
@@ -216,47 +179,6 @@ export default function KDialAssistant() {
               </div>
             ))}
 
-            {showLead && (
-              <form className="kd-assistant-lead" onSubmit={submitLead} aria-label="Send an enquiry to KDial">
-                <h3>Send an enquiry</h3>
-                <p>We&rsquo;ll open WhatsApp with your details ready. Tap Send there to finish.</p>
-                <label>
-                  Your name
-                  <input
-                    value={lead.name}
-                    onChange={(e) => setLead({ ...lead, name: e.target.value })}
-                    maxLength={120}
-                    autoComplete="name"
-                    placeholder="Your name"
-                  />
-                </label>
-                <label>
-                  Mobile number
-                  <input
-                    value={lead.phone}
-                    onChange={(e) => setLead({ ...lead, phone: e.target.value })}
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="98765 43210"
-                  />
-                </label>
-                <label>
-                  Message
-                  <textarea
-                    value={lead.message}
-                    onChange={(e) => setLead({ ...lead, message: e.target.value })}
-                    maxLength={500}
-                    rows={3}
-                    placeholder="What do you need?"
-                  />
-                </label>
-                {leadError && <p className="kd-assistant-error" role="alert">{leadError}</p>}
-                {leadDone && <p className="kd-assistant-done" role="status">{leadDone}</p>}
-                <button type="submit" className="kd-assistant-submit">
-                  <Send size={15} aria-hidden="true" /> Send via WhatsApp
-                </button>
-              </form>
-            )}
           </div>
 
           <form

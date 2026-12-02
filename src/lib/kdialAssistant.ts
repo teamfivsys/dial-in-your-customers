@@ -35,12 +35,8 @@ export type AssistantAnswer = {
     | "thanks";
   text: string;
   listings?: AssistantListingResult[];
-  offerWhatsApp?: boolean;
-  offerLeadForm?: boolean;
   suggestions?: string[];
 };
-
-const OWNER_WHATSAPP = "917356137106";
 
 export function normalizeText(value: string): string {
   return value
@@ -158,9 +154,7 @@ export function answerAssistantQuery(
   if (/(medical advice|should i take|diagnos|symptom|treatment for|my .* hurts|fever.*medicine)/.test(q)) {
     return {
       kind: "medical_guard",
-      text: "I can't give medical advice. I can help you find a listed clinic or doctor's contact details on KDial, or you can WhatsApp KDial for help finding one.",
-      offerWhatsApp: true,
-      offerLeadForm: true,
+      text: "I can't give medical advice. I can help you find a listed clinic or doctor's contact details on KDial.",
       suggestions: ["Clinics in Kochi", "Dentists in Kochi"],
     };
   }
@@ -172,8 +166,7 @@ export function answerAssistantQuery(
   if (wantsList) {
     return {
       kind: "list_business",
-      text: "To list your business: go to List Your Business on kdial.in and share your business name, category, locality and contact. KDial reviews your details before anything goes public — it is not activated immediately. For Founder Package pricing and payment terms, use the WhatsApp enquiry on this site, which states ₹501 for the first year and ₹701 at renewal after the first year, with manual payment and no auto-charge. I don't quote any new terms here.",
-      offerWhatsApp: true,
+      text: "To list your business: go to List Your Business on kdial.in and share your business name, category, locality and contact. KDial reviews your details before anything goes public — it is not activated immediately. For Founder Package pricing and payment terms, check List Your Business on kdial.in. I don't quote any new terms here.",
       suggestions,
     };
   }
@@ -182,7 +175,6 @@ export function answerAssistantQuery(
     return {
       kind: "what_is_kdial",
       text: "KDial is a live Kerala business directory for local shops, services and professionals across multiple cities and districts. Browse published listings with real contact details in the directory. Browsing is free; business listings are reviewed before they go public.",
-      offerWhatsApp: true,
       suggestions,
     };
   }
@@ -195,18 +187,16 @@ export function answerAssistantQuery(
     };
   }
 
-  if (/(contact kdial|talk to kdial|call kdial|kdial contact|kdial phone|kdial whatsapp|talk to human|human help|call you)/.test(q)) {
+  if (/(contact kdial|talk to kdial|call kdial|kdial contact|kdial phone|talk to human|human help|call you)/.test(q)) {
     return {
       kind: "contact_kdial",
-      text: "You can reach the KDial team on WhatsApp using the button below. If you are looking for a business, tell me the service and place and I will check the verified listings first.",
-      offerWhatsApp: true,
-      offerLeadForm: true,
+      text: "I can't take messages here. If you are looking for a business, tell me the service and place and I will check the verified listings first. To list your own business, go to List Your Business on kdial.in.",
       suggestions,
     };
   }
 
   const wantsHours = /(hour|timing|open|close|closes|opens|sunday|monday|tuesday|wednesday|thursday|friday|saturday|when.*open)/.test(q);
-  const wantsPhone = /(phone|number|call|contact|whatsapp|mobile|telephone)/.test(q);
+  const wantsPhone = /(phone|number|call|contact|mobile|telephone)/.test(q);
 
   // Place detection: district aliases + locality labels from taxonomy.
   let district: string | undefined;
@@ -261,34 +251,27 @@ export function answerAssistantQuery(
             kind: "specific_listing",
             text: `${result.name} hours (as listed): ${hoursText}.`,
             listings: [result],
-            offerWhatsApp: true,
           };
         }
         return {
           kind: "hours_missing",
-          text: `${result.name} does not have verified hours listed on KDial, so I can't give Sunday or daily hours for it. The listing shows: ${result.locality}${result.district ? `, ${result.district}` : ""}${result.phone ? ` · Phone ${result.phone}` : " · No phone listed"}. You can call or WhatsApp the business directly, or send an enquiry below.`,
+          text: `${result.name} does not have verified hours listed on KDial, so I can't give Sunday or daily hours for it. The listing shows: ${result.locality}${result.district ? `, ${result.district}` : ""}${result.phone ? ` · Phone ${result.phone}` : " · No phone listed"}. You can call the business directly using the number shown, or view its listing.`,
           listings: [result],
-          offerWhatsApp: true,
-          offerLeadForm: true,
         };
       }
       return {
         kind: "specific_listing",
         text: result.phone
           ? `${result.name} phone (as listed): ${result.phone}.`
-          : `${result.name} does not have a verified phone number listed on KDial. You can view the listing or send an enquiry below.`,
+          : `${result.name} does not have a verified phone number listed on KDial. You can view the listing for more details.`,
         listings: [result],
-        offerWhatsApp: true,
-        offerLeadForm: !result.phone,
       };
     }
     // Hours/phone asked without a named business.
     if (wantsHours) {
       return {
         kind: "hours_missing",
-        text: "I only give hours when the listing itself lists verified hours. Tell me the business name — for example “Element Builders hours” — and I will check it. If hours are not listed, I will say so and offer WhatsApp instead of guessing.",
-        offerWhatsApp: true,
-        offerLeadForm: true,
+        text: "I only give hours when the listing itself lists verified hours. Tell me the business name — for example “Element Builders hours” — and I will check it. If hours are not listed, I will say so instead of guessing.",
         suggestions,
       };
     }
@@ -296,7 +279,6 @@ export function answerAssistantQuery(
       return {
         kind: "clarify",
         text: "Which business do you need the phone number for? Tell me the business name, or a service and place like “Dentist in Kochi”, and I will look it up from the verified listings.",
-        offerWhatsApp: true,
         suggestions,
       };
     }
@@ -353,9 +335,7 @@ export function answerAssistantQuery(
     if (!kw.length) {
       return {
         kind: "no_match",
-        text: `I couldn't find a verified match for “${rawQuery.trim().slice(0, 80)}” in the ${listings.length} listings on KDial. Try a service and place, like “Dentist in Kochi”. Or send an enquiry and the KDial team can help.`,
-        offerWhatsApp: true,
-        offerLeadForm: true,
+        text: `I couldn't find a verified match for “${rawQuery.trim().slice(0, 80)}” in the ${listings.length} listings on KDial. Try a service and place, like “Dentist in Kochi”.`,
         suggestions,
       };
     }
@@ -364,8 +344,6 @@ export function answerAssistantQuery(
       kind: "listings",
       text: `I found ${kw.length} verified listing${kw.length === 1 ? "" : "s"} matching “${rawQuery.trim().slice(0, 80)}”. Here are the top ${results.length}:`,
       listings: results,
-      offerWhatsApp: true,
-      offerLeadForm: true,
       suggestions,
     };
   }
@@ -375,9 +353,7 @@ export function answerAssistantQuery(
     const catText = categorySlug ? categoryLabels[categorySlug] ?? categorySlug : "that service";
     return {
       kind: "no_match",
-      text: `I couldn't find a verified ${catText} listing for ${placeText} in the ${listings.length} listings on KDial. I won't guess a phone number or hours. Try a nearby place or a wider service, or send an enquiry below.`,
-      offerWhatsApp: true,
-      offerLeadForm: true,
+      text: `I couldn't find a verified ${catText} listing for ${placeText} in the ${listings.length} listings on KDial. I won't guess a phone number or hours. Try a nearby place or a wider service.`,
       suggestions,
     };
   }
@@ -397,24 +373,7 @@ export function answerAssistantQuery(
     kind: "listings",
     text: lead,
     listings: results,
-    offerWhatsApp: true,
-    offerLeadForm: true,
     suggestions,
   };
 }
 
-export function buildLeadWhatsAppUrl(name: string, phone: string, message: string): string {
-  const text = [
-    "New KDial website enquiry",
-    `Name: ${name}`,
-    `Mobile: ${phone}`,
-    `Message: ${message}`,
-  ].join("\n");
-  return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
-}
-
-export function isValidIndianMobile(value: string): boolean {
-  const digits = value.replace(/\D/g, "");
-  const normalized = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
-  return /^[6-9]\d{9}$/.test(normalized);
-}
