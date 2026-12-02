@@ -35,11 +35,13 @@ export function DiscoverForm({ initialQuery = "" }: {initialQuery?: string; init
   </form>;
 }
 export function SiteFooter() {
-  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><span className="kd-socials"><a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Instagram"><InstagramIcon size={17}/></a><a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Facebook"><Facebook size={16}/></a></span><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala — live across multiple cities.</span><span>Live directory · 331 listings across Kerala<VisitorCount/></span></div></div></footer>;
+  const { records } = useListings(false);
+  const listingCount = records.length || 371;
+  return <footer className="kd-footer"><div className="kd-wrap"><div className="kd-footer-top"><a href="/" className="kd-wordmark">k<span>dial</span><i>.</i></a><p>Kerala's businesses. A little closer.</p><span className="kd-socials"><a href="https://www.instagram.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Instagram"><InstagramIcon size={17}/></a><a href="https://www.facebook.com/kdial.in" target="_blank" rel="noopener noreferrer" aria-label="KDial on Facebook"><Facebook size={16}/></a></span><a href={WHATSAPP_URL} onClick={() => trackFounderEnquiry("footer")}  target="_blank" rel="noopener noreferrer">Talk to KDial <ArrowUpRight size={16}/></a></div><div className="kd-footer-bottom"><span>© {new Date().getFullYear()} KDial</span><span>Built for Kerala — live across multiple cities.</span><span>Live directory · {listingCount} listings across Kerala<VisitorCount/></span></div></div></footer>;
 }
 export default function Index() {
   const { records } = useListings(false);
-  const listingCount = records.length || 331; // 331 at 1 Dec 2026; dynamic once loaded
+  const listingCount = records.length || 371; // 371 at 2 Dec 2026; dynamic once loaded
   return <div className="kd-site"><SEO/><StructuredData data={[
     {"@type":"Organization","@id":"https://kdial.in/#organization",name:"KDial",url:prelaunch.url,logo:"https://kdial.in/kdial-logo.png",description:"A live Kerala business directory across multiple cities and districts."},
     {"@type":"WebSite","@id":"https://kdial.in/#website",name:"KDial",url:prelaunch.url,inLanguage:"en-IN",publisher:{"@id":"https://kdial.in/#organization"},description:prelaunch.description},
