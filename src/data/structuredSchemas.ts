@@ -1,29 +1,30 @@
 export const organizationSchema = {
   "@type": "Organization",
   "@id": "https://kdial.in/#organization",
-  "name": "KDIAL",
-  "alternateName": ["KDial", "Kerala Dial", "K-Dial"],
-  "url": "https://kdial.in",
+  "name": "KDial — Kerala business directory",
+  "url": "https://kdial.in/",
   "logo": "https://kdial.in/kdial-logo.png",
-  "description": "Kerala's first premium-only business directory. Verified businesses, no spam, direct customer connections.",
-  "foundingDate": "2024",
+  "description": "KDial is a live Kerala business directory for local shops, services and professionals across Kerala districts.",
+  "areaServed": "Kerala, India",
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+91-7356137106",
+    "telephone": "+91 7356137106",
     "email": "teamfivsys@gmail.com",
     "contactType": "customer service",
     "availableLanguage": ["English", "Malayalam"]
   },
   "sameAs": [
-    "https://www.facebook.com/kdial.in",
-    "https://www.instagram.com/kdial.in/"
+    "https://kdial.in/",
+    "https://kdial.in/directory",
+    "https://kdial.in/categories",
+    "https://kdial.in/submit-business"
   ]
 };
 
 export const websiteSchema = {
   "@type": "WebSite",
-  "name": "KDIAL",
-  "url": "https://kdial.in",
+  "name": "KDial — Kerala business directory",
+  "url": "https://kdial.in/",
   "potentialAction": {
     "@type": "SearchAction",
     "target": {

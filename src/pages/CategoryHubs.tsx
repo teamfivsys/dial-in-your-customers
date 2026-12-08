@@ -15,7 +15,7 @@ function Card({ b, shortMap, catLabel }: { b: ReturnType<typeof useListings>["re
   const dist = (b as { district?: string }).district;
   return (
     <article className="kd-business" key={b.slug}>
-      <div className="kd-card-media">{b.photos?.[0] ? <img className="kd-card-image" loading="lazy" src={b.photos[0]} alt={b.name} /> : <span className="kd-card-initials" aria-hidden="true">{initials}</span>}</div>
+      <div className="kd-card-media">{b.photos?.[0] ? <img className="kd-card-image" loading="lazy" src={b.photos[0]} alt={`${b.name} - ${catLabel(b.categorySlug)} in Kerala`} /> : <span className="kd-card-initials" aria-hidden="true">{initials}</span>}</div>
       <div className="kd-card-body">
         <div className="kd-card-meta"><span className="kd-card-place"><MapPin size={15} />{b.locality ?? "Kerala"}{dist ? ` · ${dist}` : ""}</span></div>
         <div className="kd-card-pills"><span className="kd-card-category">{catLabel(b.categorySlug)}</span><small className="kd-card-verified"><BadgeCheck size={14} />{verificationLabel(b.verified, b.verifiedAt).replace(/^Business details /, "").replace(/^verified/, "Verified")}</small></div>
@@ -35,7 +35,7 @@ export function CategoryIndex() {
   const { categories } = useDirectoryTaxonomy(false);
   const withCount = categories.filter((c) => records.some((b) => b.categorySlug === c.slug));
   const title = "Business categories in Kerala | KDial";
-  const description = `Browse every business category in the KDial Kerala directory, with ${records.length || "..."} published listings across Kerala districts.`;
+  const description = `Browse every business category in the KDial Kerala directory, with ${records.length || "..."} published listings across Kerala districts and neighbourhoods near you.`;
   return (
     <div className="kd-site">
       <SEO title={title} description={description} canonicalUrl="https://kdial.in/categories" />
@@ -81,7 +81,7 @@ export function CategoryHub() {
   const dists = [...new Set(mine.map((b) => ((b as { district?: string }).district ?? "")).filter(Boolean) as string[])];
   const locs = [...new Set(mine.map((b) => b.locality).filter(Boolean) as string[])];
   const title = `${label} in Kerala | KDial`;
-  const description = `Browse ${mine.length || "..."} published ${label.toLowerCase()} listings across Kerala on KDial, in ${dists.join(", ") || "Kerala districts"}. Call and WhatsApp local businesses near you.`;
+  const description = `Browse ${mine.length || "..."} published ${label.toLowerCase()} listings across Kerala on KDial, in ${dists.slice(0, 3).join(", ") || "Kerala districts"}. Call and WhatsApp local businesses near you.`;
   return (
     <div className="kd-site">
       <SEO title={title} description={description} canonicalUrl={`https://kdial.in/categories/${category ?? ""}`} />

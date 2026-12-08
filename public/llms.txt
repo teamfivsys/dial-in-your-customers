@@ -1,10 +1,38 @@
 # KDial — Kerala business directory
 
-KDial is a live business-directory platform, starting with Kochi in Ernakulam district, Kerala, India. Browse published listings in the live directory at https://kdial.in/directory
+KDial is a live business directory at https://kdial.in for local shops, services and professionals in Kerala, India. Service area: Kerala (all districts). Browsing is free. Business listings are reviewed before publishing.
 
+## Facts
+- Entity: KDial — Kerala business directory
 - Website: https://kdial.in/
 - Directory: https://kdial.in/directory
-- Founder Package pre-booking enquiry: ₹501. Inclusions, duration and payment terms must be confirmed with the KDial team before deciding.
-- Contact: https://wa.me/917356137106
+- Categories: https://kdial.in/categories
+- Listing count (8 Dec 2026): 372 published listings
+- Districts with published listings: Ernakulam (102), Thrissur (72), Kozhikode (72), Kannur (60), Malappuram (51), Thiruvananthapuram (12), Alappuzha (3)
+- Categories with listings: dentists, fitness, clinics, car-repair, salons, cafes, restaurants, education, hardware, electrician, plumbers, interiors, home-cleaning, construction, web-design, photographers, ro-water-purifier (17 categories)
+- Phone: +91 7356137106
+- Email: teamfivsys@gmail.com
+- WhatsApp: https://wa.me/917356137106
 
-The directory is live. Enquiries do not take payments. Do not describe enquiries as activated listings. No guaranteed traffic, rankings or leads are offered.
+## Key pages
+- Home: https://kdial.in/
+- Directory (search all listings): https://kdial.in/directory
+- Categories (all 17 category hubs): https://kdial.in/categories
+- Ernakulam: https://kdial.in/ernakulam
+- Thrissur: https://kdial.in/thrissur
+- Kozhikode: https://kdial.in/kozhikode
+- Malappuram: https://kdial.in/malappuram
+- Kannur: https://kdial.in/kannur
+- Alappuzha: https://kdial.in/alappuzha
+- Thiruvananthapuram: https://kdial.in/thiruvananthapuram
+- Submit a business for review: https://kdial.in/submit-business
+- Blog: https://kdial.in/blog
+
+## How it works
+- Customers browse and search listings for free, then call or WhatsApp the business directly from its KDial listing page.
+- Each published listing shows the business name, category, locality and district in Kerala, address where provided, and contact details where provided.
+- Business owners submit details at https://kdial.in/submit-business. Details are reviewed before anything is published.
+
+## Notes
+- No address, hours, reviews or ratings are invented. Anything shown on a listing page comes from the business details on file.
+- No guaranteed traffic, rankings or leads are offered.

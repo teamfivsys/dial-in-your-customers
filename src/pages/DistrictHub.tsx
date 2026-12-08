@@ -27,8 +27,8 @@ export default function DistrictHub({ slug, name, also }: { slug: string; name: 
   const catLabel = (s: string) => categories.find((c) => c.slug === s)?.label ?? s;
   const cats = [...new Set(mine.map((b) => b.categorySlug))];
   const locs = [...new Set(mine.map((b) => b.locality).filter(Boolean) as string[])];
-  const title = `${name} business directory | KDial`;
-  const description = `Browse ${mine.length || "..."} published businesses in ${name}, Kerala on KDial - by category and locality. Call and WhatsApp local shops, services and professionals.`;
+  const title = mine.length ? `${name} Business Directory | ${mine.length} Businesses | KDial` : `${name} business directory | KDial`;
+  const description = `Browse ${mine.length || "..."} published businesses in ${name}, Kerala on KDial - by category and locality. Call and WhatsApp local shops, services and professionals near you.`;
   return (
     <div className="kd-site">
       <SEO title={title} description={description} canonicalUrl={`https://kdial.in/${slug}`} />
@@ -60,7 +60,7 @@ export default function DistrictHub({ slug, name, also }: { slug: string; name: 
                 const initials = b.name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "KD";
                 return (
                   <article className="kd-business" key={b.slug}>
-                    <div className="kd-card-media">{b.photos?.[0] ? <img className="kd-card-image" loading="lazy" src={b.photos[0]} alt={b.name} /> : <span className="kd-card-initials" aria-hidden="true">{initials}</span>}</div>
+                    <div className="kd-card-media">{b.photos?.[0] ? <img className="kd-card-image" loading="lazy" src={b.photos[0]} alt={`${b.name} - ${catLabel(b.categorySlug)} in ${name}, Kerala`} /> : <span className="kd-card-initials" aria-hidden="true">{initials}</span>}</div>
                     <div className="kd-card-body">
                       <div className="kd-card-meta"><span className="kd-card-place"><MapPin size={15} />{b.locality ?? name} · {name}</span></div>
                       <div className="kd-card-pills"><span className="kd-card-category">{catLabel(b.categorySlug)}</span><small className="kd-card-verified"><BadgeCheck size={14} />{verificationLabel(b.verified, b.verifiedAt).replace(/^Business details /, "").replace(/^verified/, "Verified")}</small></div>

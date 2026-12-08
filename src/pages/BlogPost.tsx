@@ -302,6 +302,23 @@ const BlogPost = () => {
           </section>
         )}
 
+        {/* Browse the live directory */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-2xl font-bold mb-4">Browse businesses in Kerala</h2>
+              <p className="text-muted-foreground mb-6">KDial publishes verified local businesses across Kerala. Start with the full directory, open a category, or jump to a district page.</p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/directory" className="px-4 py-2 bg-primary text-white rounded-lg font-semibold">Kerala business directory</Link>
+                <Link to="/categories" className="px-4 py-2 border rounded-lg font-semibold">All categories</Link>
+                <Link to="/ernakulam" className="px-4 py-2 border rounded-lg font-semibold">Ernakulam</Link>
+                <Link to="/thrissur" className="px-4 py-2 border rounded-lg font-semibold">Thrissur</Link>
+                <Link to="/kozhikode" className="px-4 py-2 border rounded-lg font-semibold">Kozhikode</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Section */}
         <section className="py-12 bg-gradient-to-r from-primary to-secondary">
           <div className="container mx-auto px-4 text-center">
