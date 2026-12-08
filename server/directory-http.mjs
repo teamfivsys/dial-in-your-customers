@@ -65,9 +65,68 @@ export async function publishedRecords(env = process.env, fetcher = fetch, direc
  if (!Array.isArray(records) || records.some(b => !b || typeof b.slug !== 'string' || !slugPattern.test(b.slug) || b.status !== 'approved' || b.citySlug !== 'kochi' || typeof b.name !== 'string' || typeof b.description !== 'string')) throw new Error('Invalid public listing projection');
  return records;
 }
-function document(shell,{title,description,path,noindex=true,content}) {
+// ---- SEO uplift helpers (Dec 8, 2026): Kerala-wide copy, district/category hubs,
+// LocalBusiness + BreadcrumbList JSON-LD, expanded About from verified fields only.
+const CATEGORY_LABELS = {"cafes":"Cafés","car-repair":"Car repair","clinics":"Clinics","construction":"Construction","dentists":"Dentists","education":"Education","electrician":"Electricians","fitness":"Fitness","hardware":"Hardware","home-cleaning":"Home cleaning","interiors":"Interiors","photographers":"Photographers","plumbers":"Plumbers","restaurants":"Restaurants","ro-water-purifier":"RO Water Purifier","salons":"Salons","web-design":"Web design"};
+const DISTRICTS = [
+  {slug:"ernakulam",name:"Ernakulam",also:"Kochi"},
+  {slug:"thrissur",name:"Thrissur"},
+  {slug:"kozhikode",name:"Kozhikode",also:"Calicut"},
+  {slug:"malappuram",name:"Malappuram"},
+  {slug:"kannur",name:"Kannur"},
+  {slug:"alappuzha",name:"Alappuzha"},
+  {slug:"thiruvananthapuram",name:"Thiruvananthapuram",also:"Trivandrum"},
+];
+const DISTRICT_BY_SLUG = new Map(DISTRICTS.map(d => [d.slug,d]));
+const pincodeOf = address => { const m = String(address ?? "").match(/\b6[0-9]{5}\b/); return m ? m[0] : undefined; };
+const phoneDigits = value => { const d = String(value ?? "").replace(/\D/g,""); const n = d.length===12 && d.startsWith("91") ? d.slice(2) : d; return /^[6-9]\d{9}$/.test(n) ? n : undefined; };
+function countWords(text){ return String(text).trim().split(/\s+/).filter(Boolean).length; }
+function shortDescription(description, maxWords = 30){ const w = String(description ?? "").trim().split(/\s+/); return w.length <= maxWords ? String(description ?? "").trim() : w.slice(0,maxWords).join(" ")+"…"; }
+// Mirror of src/lib/listingAbout.ts (server must stay dependency-free).
+function listingAbout(b, ctx = {}) {
+  const category = ctx.categoryLabel || b.categorySlug || "local business";
+  const locality = b.locality || "";
+  const district = b.district || "";
+  const place = [locality, district].filter(Boolean).join(", ") || "Kerala";
+  const s = [];
+  s.push(`${b.name} is a ${category.toLowerCase()} listed on KDial in ${place}, Kerala. ${shortDescription(b.description)}`.trim());
+  s.push(`The business is located at ${b.address}. Use the address on this profile to plan your visit and the map link on this page for directions.`);
+  if (ctx.districtCount && district) s.push(`${b.name} is one of ${ctx.districtCount} published KDial listings in ${district} district. KDial currently publishes ${ctx.totalCount} listings across Kerala, including ${ctx.categoryCount} ${category.toLowerCase()} listings, and counts change as new businesses are reviewed and approved.`);
+  if (b.services && b.services.length) s.push(`Services listed for ${b.name} on KDial: ${b.services.join(", ")}. Use this list to judge whether the business matches what you need before you call, and ask directly about anything not on the list.`);
+  else s.push(`No individual services list is published for ${b.name} on KDial yet. Use the category (${category}) and the description above as the guide, and confirm details directly when you contact the business.`);
+  if (b.hours && b.hours.length) s.push(`Opening hours published for ${b.name}: ${b.hours.map(h => `${h.days} ${h.opens}–${h.closes}`).join("; ")}. Hours are only shown when supplied for the listing, so check this profile before you travel.`);
+  const bits = [];
+  if (b.phone) bits.push("a phone number is published on this profile");
+  if (b.whatsapp) bits.push("a WhatsApp number is published on this profile");
+  if (bits.length) s.push(`To contact ${b.name}, use the call button on this profile, where ${bits.join(" and ")}${b.website ? "" : "."}`);
+  else s.push(`No contact number is published for ${b.name} on KDial, so browse other ${category.toLowerCase()} listings in ${place} that do publish contact details.`);
+  if (b.website) s.push(`${b.name} also publishes a website, linked from this profile, with any additional information the business chooses to share there.`);
+  s.push(`KDial is a Kerala business directory for local shops, services and professionals. Each listing is reviewed before publication, and this profile shows only the details supplied for ${b.name}. Browse more listings${district ? ` in ${district}` : ""} through the directory, or list your own business on KDial to appear alongside ${b.name}.`);
+  let text = s.join(" ");
+  if (countWords(text) > 245 && b.website) { const w = s.filter(x => !x.startsWith(`${b.name} also publishes a website`)).join(" "); if (countWords(w) <= 245) text = w; }
+  if (countWords(text) > 245) text = text.split(/\s+/).slice(0,245).join(" ")+".";
+  return text;
+}
+const DIRECTORY_FAQ = [
+  ["What is the KDial Kerala business directory?","KDial is a live Kerala business directory for local shops, services and professionals across districts including Kochi (Ernakulam), Thrissur, Kozhikode, Malappuram, Kannur, Alappuzha and Thiruvananthapuram. Browse published listings with real contact details at kdial.in/directory."],
+  ["Is browsing KDial free?","Yes. Browsing and searching KDial is free. Business owners submit their details for review before a listing goes public."],
+  ["How do I find businesses in my district?","Open a district page such as /ernakulam, /thrissur, /kozhikode, /malappuram, /kannur or /alappuzha to see published listings in that district, or filter the directory by district and neighbourhood."],
+  ["How do I list my business on KDial?","Submit your details at kdial.in/submit-business. Your details are reviewed before anything goes public."],
+];
+const faqJsonLd = () => ({"@type":"FAQPage",mainEntity:DIRECTORY_FAQ.map(([name,text]) => ({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))});
+const breadcrumbJsonLd = items => ({"@type":"BreadcrumbList",itemListElement:items.map((it,i) => ({"@type":"ListItem",position:i+1,name:it.name,...(it.item ? {item:it.item} : {})}))});
+function jsonLdScript(graph){ return `<script type="application/ld+json">${escape(JSON.stringify({"@context":"https://schema.org","@graph":graph}))}</script>`; }
+function listingCard(b, shortMap, index){
+  const cat = CATEGORY_LABELS[b.categorySlug] || b.categorySlug;
+  const link = `/${shortMap ? (shortMap.get(b.slug) ?? b.slug) : b.slug}`;
+  const photo = b.photos && b.photos[0] ? `<img loading="lazy" src="${escape(b.photos[0])}" alt="${escape(b.name)}"/>` : "";
+  return `<li>${photo}<h3><a href="${escape(link)}">${escape(b.name)}</a></h3><p>${escape(b.locality || "")}${b.district ? ` · ${escape(b.district)}` : ""} · ${escape(cat)}</p><p>${escape(b.description)}</p></li>`;
+}
+
+function document(shell,{title,description,path,noindex=true,content,jsonLd=null}) {
  const canonical = `https://kdial.in${path}`;
- const head = `<title>${escape(title)}</title>\n<meta name="description" content="${escape(description)}"/>\n<link rel="canonical" href="${escape(canonical)}"/>\n<meta name="robots" content="${noindex?'noindex,follow':'index,follow,max-image-preview:large'}"/>\n<meta property="og:type" content="website"/>\n<meta property="og:title" content="${escape(title)}"/>\n<meta property="og:description" content="${escape(description)}"/>\n<meta property="og:url" content="${escape(canonical)}"/>\n<meta property="og:image" content="https://kdial.in/og-image.png"/>`;
+ let head = `<title>${escape(title)}</title>\n<meta name="description" content="${escape(description)}"/>\n<link rel="canonical" href="${escape(canonical)}"/>\n<meta name="robots" content="${noindex?'noindex,follow':'index,follow,max-image-preview:large'}"/>\n<meta property="og:type" content="website"/>\n<meta property="og:title" content="${escape(title)}"/>\n<meta property="og:description" content="${escape(description)}"/>\n<meta property="og:url" content="${escape(canonical)}"/>\n<meta property="og:image" content="https://kdial.in/og-image.png"/>`;
+ if (jsonLd) head += `\n${jsonLdScript(Array.isArray(jsonLd)?jsonLd:[jsonLd])}`;
  if (!shell.includes('<!--seo-head-start-->') || !shell.includes('<div id="root"></div>')) throw new Error('Original Vite shell required');
  return shell.replace(/<!--seo-head-start-->[\s\S]*?<!--seo-head-end-->/,()=>head).replace('<div id="root"></div>',()=>`<div id="root"><main>${content}</main></div>`);
 }
@@ -78,12 +137,52 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  const isDirectory = path === '/directory' || path === '/business-directory-kochi';
  const legacyMatch = /^\/businesses\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
  const rootMatch = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
- if (!isDirectory && !legacyMatch && !rootMatch) return notFound();
+ const districtMatch = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+ const categoriesMatch = path === '/categories';
+ const categoryMatch = /^\/categories\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+ if (!isDirectory && !legacyMatch && !rootMatch && !categoriesMatch && !categoryMatch) return notFound();
  let records;
  try { records = await publishedRecords(env,fetcher,directoryStore); }
  catch { return {status:503,headers:{...headers,'Retry-After':'60'},body:document(shell,{title:'Directory temporarily unavailable | KDial',description:'Please try the KDial directory again shortly.',path:isDirectory?'/directory':path,content:'<h1>Directory temporarily unavailable</h1><p>Please try again shortly.</p>'})}; }
  const shortMap = buildShortMap(records.map(b => b.slug));
- if (isDirectory) return {status:200,headers,body:document(shell,{title:'Kochi business directory | KDial',description:`Search ${records.length} published businesses in Kochi, Ernakulam, Kerala on KDial - by service, category and locality. Call and WhatsApp local shops, services and professionals near you.`,path:'/directory',noindex:!records.length,content:`<h1>Kochi business directory</h1>${records.length?`<ul>${records.map(b=>`<li><a href="/${escape(shortMap.get(b.slug) ?? b.slug)}">${escape(b.name)}</a><p>${escape(b.locality)} · ${escape(b.description)}</p></li>`).join('')}</ul>`:'<p>No published listings yet. The directory is in preparation.</p>'}`})};
+ const linkFor = b => `/${shortMap.get(b.slug) ?? b.slug}`;
+ const districtLinks = DISTRICTS.filter(d => records.some(b => b.district === d.name)).map(d => `<li><a href="/${d.slug}">${escape(d.name)} business directory</a> (${records.filter(b => b.district === d.name).length})</li>`).join('');
+ const categoryLinks = Object.entries(CATEGORY_LABELS).filter(([slug]) => records.some(b => b.categorySlug === slug)).map(([slug,label]) => `<li><a href="/categories/${slug}">${escape(label)} in Kerala</a> (${records.filter(b => b.categorySlug === slug).length})</li>`).join('');
+ // District hub: /ernakulam, /thrissur, ... (takes precedence over /:slug business lookup)
+ if (districtMatch && DISTRICT_BY_SLUG.has(districtMatch[1]) && !isDirectory) {
+  const d = DISTRICT_BY_SLUG.get(districtMatch[1]);
+  const mine = records.filter(b => b.district === d.name);
+  if (!mine.length) return notFound();
+  const cats = [...new Set(mine.map(b => b.categorySlug))].map(s => CATEGORY_LABELS[s] || s);
+  const locs = [...new Set(mine.map(b => b.locality).filter(Boolean))];
+  const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/directory">Directory</a> / <span>${escape(d.name)}</span></nav>`;
+  const intro = `${d.name}${d.also ? ` (${d.also})` : ""} has ${mine.length} published listings on KDial, across ${cats.length} categories (${cats.join(", ")}) and neighbourhoods including ${locs.slice(0,8).join(", ")}${locs.length > 8 ? " and more" : ""}. Browse ${d.name} businesses below, or open the full <a href="/directory">Kerala directory</a> to filter by service, category and locality.`;
+  const itemList = {"@type":"ItemList",name:`${d.name} businesses on KDial`,numberOfItems:mine.length,itemListElement:mine.map((b,i) => ({"@type":"ListItem",position:i+1,name:b.name,url:`https://kdial.in${linkFor(b)}`}))};
+  return {status:200,headers,body:document(shell,{title:`${d.name} business directory | KDial`,description:`Browse ${mine.length} published businesses in ${d.name}, Kerala on KDial - by category and locality. Call and WhatsApp local shops, services and professionals.`,path:`/${d.slug}`,noindex:false,jsonLd:[{"@type":"WebPage","@id":`https://kdial.in/${d.slug}#webpage`,url:`https://kdial.in/${d.slug}`,name:`${d.name} business directory | KDial`,description:`${mine.length} published businesses in ${d.name}, Kerala.`,inLanguage:"en-IN"},breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Directory",item:"https://kdial.in/directory"},{name:d.name}]),itemList],content:`${crumbTop}<h1>${escape(d.name)} business directory</h1><p>${intro}</p><ul>${mine.map((b,i) => listingCard(b,shortMap,i)).join('')}</ul><h2>Other districts</h2><ul>${districtLinks}</ul><h2>Categories</h2><ul>${categoryLinks}</ul><p><a href="/directory">Back to directory</a></p>`})};
+ }
+ // Category index: /categories
+ if (categoriesMatch) {
+  if (!records.length) return {status:200,headers,body:document(shell,{title:'Business categories in Kerala | KDial',description:'Browse business categories in the KDial Kerala directory.',path:'/categories',noindex:true,content:'<h1>Business categories in Kerala</h1><p>No published listings yet. The directory is in preparation.</p>'})};
+  const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Categories</span></nav>`;
+  const intro = `KDial organises ${records.length} published Kerala businesses into ${Object.keys(CATEGORY_LABELS).filter(s => records.some(b => b.categorySlug === s)).length} categories. Open a category to see listings across Kerala, then use the district pages to narrow to your area.`;
+  const itemList = {"@type":"ItemList",name:"KDial business categories",numberOfItems:Object.keys(CATEGORY_LABELS).filter(s => records.some(b => b.categorySlug === s)).length,itemListElement:Object.entries(CATEGORY_LABELS).filter(([s]) => records.some(b => b.categorySlug === s)).map(([s,label],i) => ({"@type":"ListItem",position:i+1,name:`${label} in Kerala`,url:`https://kdial.in/categories/${s}`}))};
+  return {status:200,headers,body:document(shell,{title:'Business categories in Kerala | KDial',description:`Browse every business category in the KDial Kerala directory, with ${records.length} published listings across Kerala districts.`,path:'/categories',noindex:false,jsonLd:[{"@type":"WebPage","@id":"https://kdial.in/categories#webpage",url:"https://kdial.in/categories",name:"Business categories in Kerala | KDial",inLanguage:"en-IN"},breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Categories"}]),itemList],content:`${crumbTop}<h1>Business categories in Kerala</h1><p>${intro}</p><ul>${categoryLinks}</ul><h2>Districts</h2><ul>${districtLinks}</ul><p><a href="/directory">Back to directory</a></p>`})};
+ }
+ // Category hub: /categories/:slug
+ if (categoryMatch) {
+  const slug = categoryMatch[1];
+  const label = CATEGORY_LABELS[slug];
+  const mine = label ? records.filter(b => b.categorySlug === slug) : [];
+  if (!label || !mine.length) return notFound();
+  const dists = [...new Set(mine.map(b => b.district).filter(Boolean))];
+  const locs = [...new Set(mine.map(b => b.locality).filter(Boolean))];
+  const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">Categories</a> / <span>${escape(label)}</span></nav>`;
+  const intro = `KDial publishes ${mine.length} ${label.toLowerCase()} listings across Kerala, in ${dists.length} districts (${dists.join(", ")}) and neighbourhoods including ${locs.slice(0,8).join(", ")}${locs.length > 8 ? " and more" : ""}. Browse ${label.toLowerCase()} businesses below, or open the <a href="/directory">full directory</a> to filter by district and locality.`;
+  const itemList = {"@type":"ItemList",name:`${label} in Kerala`,numberOfItems:mine.length,itemListElement:mine.map((b,i) => ({"@type":"ListItem",position:i+1,name:b.name,url:`https://kdial.in${linkFor(b)}`}))};
+  const distLinks = dists.map(dn => { const dd = DISTRICTS.find(x => x.name === dn); return dd ? `<li><a href="/${dd.slug}">${escape(dn)} business directory</a></li>` : ""; }).join('');
+  return {status:200,headers,body:document(shell,{title:`${label} in Kerala | KDial`,description:`Browse ${mine.length} published ${label.toLowerCase()} listings across Kerala on KDial, in ${dists.join(", ")}. Call and WhatsApp local businesses near you.`,path:`/categories/${slug}`,noindex:false,jsonLd:[{"@type":"WebPage","@id":`https://kdial.in/categories/${slug}#webpage`,url:`https://kdial.in/categories/${slug}`,name:`${label} in Kerala | KDial`,inLanguage:"en-IN"},breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Categories",item:"https://kdial.in/categories"},{name:label}]),itemList],content:`${crumbTop}<h1>${escape(label)} in Kerala</h1><p>${intro}</p><ul>${mine.map((b,i) => listingCard(b,shortMap,i)).join('')}</ul>${distLinks ? `<h2>Districts</h2><ul>${distLinks}</ul>` : ''}<h2>All categories</h2><ul>${categoryLinks}</ul><p><a href="/directory">Back to directory</a></p>`})};
+ }
+ if (isDirectory) return {status:200,headers,body:document(shell,{title:'Kerala business directory | KDial',description:`Search ${records.length} published businesses across Kerala on KDial - by service, category and locality. Call and WhatsApp local shops, services and professionals near you.`,path:'/directory',noindex:!records.length,jsonLd:[{"@type":"WebPage","@id":"https://kdial.in/directory#webpage",url:"https://kdial.in/directory",name:"Kerala business directory | KDial",description:`Search ${records.length} published businesses across Kerala.`,inLanguage:"en-IN"},faqJsonLd()],content:`<nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Directory</span></nav><h1>Kerala business directory</h1><p>Search ${records.length} published businesses across Kerala on KDial, including Kochi (Ernakulam), Thrissur, Kozhikode, Malappuram, Kannur, Alappuzha and Thiruvananthapuram. Find shops, services and professionals by category and locality, then call or WhatsApp them directly.</p>${records.length?`<ul>${records.map((b,i)=>listingCard(b,shortMap,i)).join('')}</ul>`:'<p>No published listings yet. The directory is in preparation.</p>'}<h2>Browse by district</h2><ul>${districtLinks}</ul><h2>Browse by category</h2><ul>${categoryLinks}</ul><h2>Good to know</h2>${DIRECTORY_FAQ.map(([q,a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}`})};
  // Legacy /businesses/:slug -> permanent redirect to short root URL. Never serve duplicate content here.
  if (legacyMatch) {
   const business = records.find(b => b.slug === legacyMatch[1]);
@@ -97,7 +196,25 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  if (!business) return notFound();
  const short = shortMap.get(business.slug) ?? business.slug;
  if (incoming !== short) return redirect(`/${short}`);
- return {status:200,headers,body:document(shell,{title:`${business.name} | KDial`,description:business.description,path:`/${short}`,noindex:false,content:`<h1>${escape(business.name)}</h1><p>${escape(business.description)}</p><p>${escape(business.address)}</p><p>${escape(business.locality)}, Kochi</p><a href="/directory">Back to directory</a>`})};
+ const canonical = `https://kdial.in/${short}`;
+ const catLabel = CATEGORY_LABELS[business.categorySlug] || business.categorySlug || "Local business";
+ const district = business.district || "Kerala";
+ const place = [business.locality, business.district].filter(Boolean).join(", ") || "Kerala";
+ const pin = pincodeOf(business.address);
+ const phone = phoneDigits(business.phone);
+ const wa = phoneDigits(business.whatsapp);
+ const related = records.filter(r => r.slug !== business.slug).sort((ra,rb) => { const score = x => (x.categorySlug === business.categorySlug ? 4 : 0) + (x.locality === business.locality ? 2 : 0) + (business.district && x.district === business.district ? 1 : 0); return score(rb)-score(ra); }).slice(0,4);
+ const districtCount = business.district ? records.filter(r => r.district === business.district).length : undefined;
+ const categoryCount = records.filter(r => r.categorySlug === business.categorySlug).length;
+ const about = listingAbout(business, {categoryLabel: catLabel, districtCount, categoryCount, totalCount: records.length});
+ const localBusiness = {"@type": (typeof business.schemaType === "string" && business.schemaType) || "LocalBusiness","@id":`${canonical}#business`,name:business.name,url:canonical,description:business.description,...(phone ? {telephone:`+91${phone}`} : {}),...(business.address ? {address:{"@type":"PostalAddress",streetAddress:business.address,addressLocality:business.district || business.locality || "Kerala",addressRegion:"Kerala",...(pin ? {postalCode:pin} : {}),addressCountry:"IN"}} : {}),...(business.website ? {sameAs:business.website} : {})};
+ const servicesHtml = business.services && business.services.length ? `<h2>Services</h2><ul>${business.services.map(s => `<li>${escape(s)}</li>`).join('')}</ul>` : "";
+ const hoursHtml = business.hours && business.hours.length ? `<h2>Hours</h2>${business.hours.map(h => `<p>${escape(h.days)}: ${escape(h.opens)}–${escape(h.closes)}</p>`).join('')}` : "";
+ const photoHtml = business.photos && business.photos[0] ? `<img loading="lazy" src="${escape(business.photos[0])}" alt="${escape(business.name)}"/>` : "";
+ const contactHtml = `${phone ? `<a href="tel:+91${phone}">Call now</a>` : ""}${wa ? `<a href="https://wa.me/91${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}${business.website ? `<a href="${escape(business.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ""}`;
+ const relatedHtml = related.length ? `<h2>Related businesses in ${escape(district)}</h2><ul>${related.map((r,i) => listingCard(r,shortMap,i)).join('')}</ul>` : "";
+ const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/directory">Directory</a> / <span>${escape(business.name)}</span></nav>`;
+ return {status:200,headers,body:document(shell,{title:`${business.name} — ${catLabel}${business.district ? ` in ${district}` : ""} | KDial`,description:business.description,path:`/${short}`,noindex:false,jsonLd:[localBusiness,breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Directory",item:"https://kdial.in/directory"},{name:business.name}])],content:`${crumbTop}<h1>${escape(business.name)}</h1><p>${escape(catLabel)} · ${escape(place)}</p>${photoHtml}<p>${escape(business.description)}</p><p>${escape(business.address)}${pin ? `, ${pin}` : ""}</p><p>${escape(place)}</p>${contactHtml ? `<p>${contactHtml}</p>` : ""}<h2>About ${escape(business.name)}</h2><p>${escape(about)}</p>${servicesHtml}${hoursHtml}${relatedHtml}<a href="/directory">Back to directory</a>`})};
 }
 
 // Same public projection as the HTTP renderer. Never read admin/private tables or use privileged keys.
@@ -109,7 +226,9 @@ export async function renderSitemapHttp({env=process.env,fetcher=fetch,directory
   const shortMap=buildShortMap(slugs);
   const shorts=[...new Set(slugs.map(s=>shortMap.get(s) ?? s))].sort();
   const BLOG_SLUGS=["best-marketing-strategies-kerala-shops","how-local-businesses-rank-google-kerala","how-to-get-customers-kerala-business","kdial-vs-justdial-kerala-businesses","why-paid-business-listings-work-better","best-business-directories-in-kerala","how-to-list-your-business-online-in-kerala","how-local-seo-helps-kerala-businesses","how-to-get-more-customers-in-kochi","get-found-on-google-kerala-businesses","why-kerala-businesses-need-online-presence","business-listing-vs-google-business-profile","how-customers-find-local-businesses-in-kerala","local-seo-guide-kerala-businesses","whatsapp-enquiries-kerala-businesses","best-electricals-and-plumbers-in-kochi","how-to-list-your-business-on-kdial","dentists-in-kochi-how-to-choose","car-workshops-in-kochi-guide"];
-  const paths=['/',...(shorts.length?['/directory']:[]),'/blog',...BLOG_SLUGS.map(s=>`/blog/${s}`),...shorts.map(s=>`/${s}`)];
+  const hubDistricts = DISTRICTS.filter(d => records.some(b => b.district === d.name)).map(d => `/${d.slug}`);
+  const hubCategories = Object.keys(CATEGORY_LABELS).filter(s => records.some(b => b.categorySlug === s)).map(s => `/categories/${s}`);
+  const paths=['/',...(shorts.length?['/directory']:[]),...(shorts.length?['/categories']:[]),...hubDistricts,...hubCategories,'/blog',...BLOG_SLUGS.map(s=>`/blog/${s}`),...shorts.map(s=>`/${s}`)];
   if(paths.length>50000)throw new Error('Sitemap index required');
   const body=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p=>`  <url><loc>https://kdial.in${escape(p)}</loc></url>`).join('\n')}\n</urlset>\n`;
   return {status:200,headers,body};

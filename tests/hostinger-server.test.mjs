@@ -40,10 +40,10 @@ await test('Hostinger managed Node server serves the Vite site and existing rout
     await t.test('renders direct directory and profile routes using the public SEO renderer', async () => {
       const directory = await get('/directory');
       assert.equal(directory.status, 200);
-      assert.match(await directory.text(), /Kochi business directory/);
+      assert.match(await directory.text(), /Kerala business directory/);
       const alias = await get('/business-directory-kochi');
       assert.equal(alias.status, 200);
-      assert.match(await alias.text(), /Kochi business directory/);
+      assert.match(await alias.text(), /Kerala business directory/);
       const profile = await get('/businesses/fixture-cafe');
       assert.equal(profile.status, 200);
       assert.match(await profile.text(), /Fixture Cafe/);
@@ -60,7 +60,7 @@ await test('Hostinger managed Node server serves the Vite site and existing rout
       }
       const api = await get('/api/directory-route?kdial_path=%2Fdirectory');
       assert.equal(api.status, 200);
-      assert.match(await api.text(), /Kochi business directory/);
+      assert.match(await api.text(), /Kerala business directory/);
       const records = await get('/api/v1/directory');
       assert.equal(records.status, 200);
       assert.deepEqual(await records.json(), await directoryStore.listPublicListings());

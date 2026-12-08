@@ -6,7 +6,7 @@ const server=createServer((req,res)=>{req.query={kdial_path:new URL(req.url,'htt
 async function check(path,status,text){const r=await fetch(base+path);assert.equal(r.status,status,path);const body=await r.text();assert.ok(body.includes(text),path+' body');passed++;console.log('PASS connected HTTP',path,status);return body;}
 async function rpc(name,args,role='owner'){const r=await fetch('http://127.0.0.1:54324/rest/v1/rpc/'+name,{method:'POST',headers:{Authorization:'Bearer '+state.tokens[role],apikey:keys.anon,'Content-Type':'application/json'},body:JSON.stringify(args)});assert.ok(r.ok,await r.text());}
 try{
- const directory=await check('/directory',200,'Isolated Integration Cafe');assert.ok(directory.includes('<title>Kochi business directory | KDial</title>'));
+ const directory=await check('/directory',200,'Isolated Integration Cafe');assert.ok(directory.includes('<title>Kerala business directory | KDial</title>'));
  await check('/business-directory-kochi',200,'Isolated Integration Cafe');
  const profile=await check('/businesses/integration-cafe',200,'Isolated Integration Cafe');assert.ok(profile.includes('href="https://kdial.in/businesses/integration-cafe"'));
  const liveSitemap=await check('/sitemap.xml',200,'https://kdial.in/businesses/integration-cafe');assert.ok(!/admin|demo|example.invalid/.test(liveSitemap));

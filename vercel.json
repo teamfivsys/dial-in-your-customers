@@ -53,11 +53,11 @@
     },
     {
       "source": "/categories",
-      "destination": "/index.html"
+      "destination": "/api/directory-route?kdial_path=/categories"
     },
     {
       "source": "/categories/:category",
-      "destination": "/index.html"
+      "destination": "/api/directory-route?kdial_path=/categories/:category"
     },
     {
       "source": "/:city/:category",

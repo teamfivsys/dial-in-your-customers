@@ -18,6 +18,9 @@ const SubmitBusiness = lazy(() => import("./pages/SubmitBusiness"));
 const Admin = lazy(() => import("./pages/Admin"));
 const PaymentOffer = lazy(() => import("./pages/PaymentOffer"));
 const BusinessPage = lazy(() => import("./pages/BusinessPage"));
+const DistrictHub = lazy(() => import("./pages/DistrictHub"));
+const CategoryIndex = lazy(() => import("./pages/CategoryHubs").then(m => ({ default: m.CategoryIndex })));
+const CategoryHub = lazy(() => import("./pages/CategoryHubs").then(m => ({ default: m.CategoryHub })));
 
 const queryClient = new QueryClient();
 
@@ -44,12 +47,19 @@ const App = () => (
               <Route path="/submit-business" element={<SubmitBusiness />} />
               <Route path="/business-directory-kochi" element={<Directory />} />
               <Route path="/business-directory-:location" element={<LegacyDirectoryRoute />} />
-              <Route path="/categories" element={<LegacyDirectoryRoute />} />
-              <Route path="/categories/:category" element={<LegacyDirectoryRoute />} />
+              <Route path="/categories" element={<CategoryIndex />} />
+              <Route path="/categories/:category" element={<CategoryHub />} />
               <Route path="/businesses/:slug" element={<BusinessPage />} />
               <Route path="/:city/:category" element={<LegacyDirectoryRoute />} />
               {/* Single-segment short business profiles: /<short-slug> (e.g. /element-builders).
                   Legacy /:city names are handled inside BusinessPage fallback. */}
+              <Route path="/ernakulam" element={<DistrictHub slug="ernakulam" name="Ernakulam" also="Kochi" />} />
+              <Route path="/thrissur" element={<DistrictHub slug="thrissur" name="Thrissur" />} />
+              <Route path="/kozhikode" element={<DistrictHub slug="kozhikode" name="Kozhikode" also="Calicut" />} />
+              <Route path="/malappuram" element={<DistrictHub slug="malappuram" name="Malappuram" />} />
+              <Route path="/kannur" element={<DistrictHub slug="kannur" name="Kannur" />} />
+              <Route path="/alappuzha" element={<DistrictHub slug="alappuzha" name="Alappuzha" />} />
+              <Route path="/thiruvananthapuram" element={<DistrictHub slug="thiruvananthapuram" name="Thiruvananthapuram" also="Trivandrum" />} />
               <Route path="/:slug" element={<BusinessPage />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
