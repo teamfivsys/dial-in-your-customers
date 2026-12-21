@@ -217,6 +217,31 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  return {status:200,headers,body:document(shell,{title:`${business.name} — ${catLabel}${business.district ? ` in ${district}` : ""} | KDial`,description:business.description,path:`/${short}`,noindex:false,jsonLd:[localBusiness,breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Directory",item:"https://kdial.in/directory"},{name:business.name}])],content:`${crumbTop}<h1>${escape(business.name)}</h1><p>${escape(catLabel)} · ${escape(place)}</p>${photoHtml}<p>${escape(business.description)}</p><p>${escape(business.address)}${pin ? `, ${pin}` : ""}</p><p>${escape(place)}</p>${contactHtml ? `<p>${contactHtml}</p>` : ""}<h2>About ${escape(business.name)}</h2><p>${escape(about)}</p>${servicesHtml}${hoursHtml}${relatedHtml}<a href="/directory">Back to directory</a>`})};
 }
 
+// Sitemap lastmod uses only dates already present in the public projection:
+// Supabase supplies date-only updatedAt; the MySQL store supplies verifiedAt
+// (ISO). Hub pages derive their date from the newest contributing listing.
+// Static blog pages have no per-page date in the projection, so they omit
+// lastmod rather than inventing one.
+function sitemapDate(value) {
+ if (typeof value !== 'string') return null;
+ const v = value.trim();
+ if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : null;
+ }
+ if (v.includes('T')) {
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+ }
+ return null;
+}
+function recordSitemapDate(record) { return sitemapDate(record?.updatedAt) || sitemapDate(record?.verifiedAt); }
+function maxSitemapDate(list) {
+ let best = null;
+ for (const record of list) { const date = recordSitemapDate(record); if (date && (!best || date > best)) best = date; }
+ return best;
+}
+
 // Same public projection as the HTTP renderer. Never read admin/private tables or use privileged keys.
 export async function renderSitemapHttp({env=process.env,fetcher=fetch,directoryStore=null}={}) {
  const headers={'Content-Type':'application/xml; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -226,11 +251,20 @@ export async function renderSitemapHttp({env=process.env,fetcher=fetch,directory
   const shortMap=buildShortMap(slugs);
   const shorts=[...new Set(slugs.map(s=>shortMap.get(s) ?? s))].sort();
   const BLOG_SLUGS=["best-marketing-strategies-kerala-shops","how-local-businesses-rank-google-kerala","how-to-get-customers-kerala-business","kdial-vs-justdial-kerala-businesses","why-paid-business-listings-work-better","best-business-directories-in-kerala","how-to-list-your-business-online-in-kerala","how-local-seo-helps-kerala-businesses","how-to-get-more-customers-in-kochi","get-found-on-google-kerala-businesses","why-kerala-businesses-need-online-presence","business-listing-vs-google-business-profile","how-customers-find-local-businesses-in-kerala","local-seo-guide-kerala-businesses","whatsapp-enquiries-kerala-businesses","best-electricals-and-plumbers-in-kochi","how-to-list-your-business-on-kdial","dentists-in-kochi-how-to-choose","car-workshops-in-kochi-guide"];
-  const hubDistricts = DISTRICTS.filter(d => records.some(b => b.district === d.name)).map(d => `/${d.slug}`);
-  const hubCategories = Object.keys(CATEGORY_LABELS).filter(s => records.some(b => b.categorySlug === s)).map(s => `/categories/${s}`);
-  const paths=['/',...(shorts.length?['/directory']:[]),...(shorts.length?['/categories']:[]),...hubDistricts,...hubCategories,'/blog',...BLOG_SLUGS.map(s=>`/blog/${s}`),...shorts.map(s=>`/${s}`)];
-  if(paths.length>50000)throw new Error('Sitemap index required');
-  const body=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p=>`  <url><loc>https://kdial.in${escape(p)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const listingDates = new Map();
+  for (const b of records) {
+   const date = recordSitemapDate(b);
+   if (!date) continue;
+   const short = shortMap.get(b.slug) ?? b.slug;
+   const prev = listingDates.get(short);
+   if (!prev || date > prev) listingDates.set(short, date);
+  }
+  const newest = maxSitemapDate(records);
+  const districtEntries = DISTRICTS.filter(d => records.some(b => b.district === d.name)).map(d => ({path:`/${d.slug}`, lastmod:maxSitemapDate(records.filter(b => b.district === d.name))}));
+  const categoryEntries = Object.keys(CATEGORY_LABELS).filter(s => records.some(b => b.categorySlug === s)).map(s => ({path:`/categories/${s}`, lastmod:maxSitemapDate(records.filter(b => b.categorySlug === s))}));
+  const entries=[{path:'/',lastmod:newest},...(shorts.length?[{path:'/directory',lastmod:newest},{path:'/categories',lastmod:newest}]:[]),...districtEntries,...categoryEntries,{path:'/blog',lastmod:null},...BLOG_SLUGS.map(s=>({path:`/blog/${s}`,lastmod:null})),...shorts.map(s=>({path:`/${s}`,lastmod:listingDates.get(s) ?? null}))];
+  if(entries.length>50000)throw new Error('Sitemap index required');
+  const body=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(e=>`  <url><loc>https://kdial.in${escape(e.path)}</loc>${e.lastmod?`<lastmod>${e.lastmod}</lastmod>`:''}</url>`).join('\n')}\n</urlset>\n`;
   return {status:200,headers,body};
  }catch{return {status:503,headers:{...headers,'Content-Type':'text/plain; charset=utf-8','Retry-After':'60'},body:'Sitemap temporarily unavailable.'};}
 }
