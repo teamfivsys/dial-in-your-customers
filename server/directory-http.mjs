@@ -82,6 +82,20 @@ const pincodeOf = address => { const m = String(address ?? "").match(/\b6[0-9]{5
 const phoneDigits = value => { const d = String(value ?? "").replace(/\D/g,""); const n = d.length===12 && d.startsWith("91") ? d.slice(2) : d; return /^[6-9]\d{9}$/.test(n) ? n : undefined; };
 function countWords(text){ return String(text).trim().split(/\s+/).filter(Boolean).length; }
 function shortDescription(description, maxWords = 30){ const w = String(description ?? "").trim().split(/\s+/); return w.length <= maxWords ? String(description ?? "").trim() : w.slice(0,maxWords).join(" ")+"…"; }
+function listingMetaDescription(b, catLabel, district) {
+  const place = district || "Kerala";
+  const lead = `${b.name} — ${catLabel} in ${place} on KDial.`;
+  const body = shortDescription(b.description, 18).replace(/\s*Call to enquire about[^.]*\./, "").trim();
+  const bits = [];
+  if (b.address) bits.push("address");
+  const phone = phoneDigits(b.phone);
+  const wa = phoneDigits(b.whatsapp);
+  if (phone || wa) bits.push(phone && wa ? "phone and WhatsApp" : phone ? "phone" : "WhatsApp");
+  const tail = bits.length ? `View ${bits.join(" and ")} details and directions.` : "View address and directions on KDial.";
+  let text = `${lead} ${body} ${tail}`.replace(/\s+/g, " ").trim();
+  if (text.length > 160) { const cut = text.slice(0, 160); text = cut.slice(0, cut.lastIndexOf(" ")).trimEnd() + "…"; }
+  return text;
+}
 // Mirror of src/lib/listingAbout.ts (server must stay dependency-free).
 function listingAbout(b, ctx = {}) {
   const category = ctx.categoryLabel || b.categorySlug || "local business";
@@ -214,7 +228,7 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  const contactHtml = `${phone ? `<a href="tel:+91${phone}">Call now</a>` : ""}${wa ? `<a href="https://wa.me/91${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}${business.website ? `<a href="${escape(business.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ""}`;
  const relatedHtml = related.length ? `<h2>Related businesses in ${escape(district)}</h2><ul>${related.map((r,i) => listingCard(r,shortMap,i)).join('')}</ul>` : "";
  const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/directory">Directory</a> / <span>${escape(business.name)}</span></nav>`;
- return {status:200,headers,body:document(shell,{title:`${business.name} — ${catLabel}${business.district ? ` in ${district}` : ""} | KDial`,description:business.description,path:`/${short}`,noindex:false,jsonLd:[localBusiness,breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Directory",item:"https://kdial.in/directory"},{name:business.name}])],content:`${crumbTop}<h1>${escape(business.name)}</h1><p>${escape(catLabel)} · ${escape(place)}</p>${photoHtml}<p>${escape(business.description)}</p><p>${escape(business.address)}${pin ? `, ${pin}` : ""}</p><p>${escape(place)}</p>${contactHtml ? `<p>${contactHtml}</p>` : ""}<h2>About ${escape(business.name)}</h2><p>${escape(about)}</p>${servicesHtml}${hoursHtml}${relatedHtml}<a href="/directory">Back to directory</a>`})};
+ return {status:200,headers,body:document(shell,{title:`${business.name} — ${catLabel}${business.district ? ` in ${district}` : ""} | KDial`,description:listingMetaDescription(business,catLabel,district),path:`/${short}`,noindex:false,jsonLd:[localBusiness,breadcrumbJsonLd([{name:"Home",item:"https://kdial.in/"},{name:"Directory",item:"https://kdial.in/directory"},{name:business.name}])],content:`${crumbTop}<h1>${escape(business.name)}</h1><p>${escape(catLabel)} · ${escape(place)}</p>${photoHtml}<p>${escape(business.description)}</p><p>${escape(business.address)}${pin ? `, ${pin}` : ""}</p><p>${escape(place)}</p>${contactHtml ? `<p>${contactHtml}</p>` : ""}<h2>About ${escape(business.name)}</h2><p>${escape(about)}</p>${servicesHtml}${hoursHtml}${relatedHtml}<a href="/directory">Back to directory</a>`})};
 }
 
 // Sitemap lastmod uses only dates already present in the public projection:
