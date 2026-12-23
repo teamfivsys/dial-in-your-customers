@@ -68,6 +68,12 @@ export async function publishedRecords(env = process.env, fetcher = fetch, direc
 // ---- SEO uplift helpers (Dec 8, 2026): Kerala-wide copy, district/category hubs,
 // LocalBusiness + BreadcrumbList JSON-LD, expanded About from verified fields only.
 const CATEGORY_LABELS = {"cafes":"Cafés","car-repair":"Car repair","clinics":"Clinics","construction":"Construction","dentists":"Dentists","education":"Education","electrician":"Electricians","fitness":"Fitness","hardware":"Hardware","home-cleaning":"Home cleaning","interiors":"Interiors","photographers":"Photographers","plumbers":"Plumbers","restaurants":"Restaurants","ro-water-purifier":"RO Water Purifier","salons":"Salons","web-design":"Web design"};
+// Mirror of src/data/categories.ts slugs (100). Used only to validate legacy
+// redirects server-side; keep in sync when categories change.
+const CATEGORY_SLUGS = new Set(["dentists","skin-clinic","hair-transplant","homeopathy","ayurvedic-clinic","eye-hospital","ent-clinic","orthopedic","physiotherapy","ivf-centre","plumber","electrician","ac-repair","refrigerator-repair","washing-machine-repair","cctv-installation","inverter-repair","ro-water-purifier","pest-control","cleaning-service","car-service","bike-service","car-washing","car-detailing","tyre-shop","battery-dealer","towing-service","car-insurance-agent","driving-school","used-car-dealer","digital-marketing","website-designers","seo-services","gst-consultant","ca","company-registration","legal-services","advocates","trademark-registration","accounting-firms","building-contractors","interior-designers","architects","real-estate-agents","property-developers","modular-kitchen","waterproofing","electrical-contractors","plumbing-contractors","land-surveyors","furniture-shops","mobile-shops","computer-stores","cctv-shops","hardware-stores","electrical-shops","mattress-stores","tile-dealers","paint-dealers","glass-shops","tuition-centres","entrance-coaching","ielts-coaching","driving-schools","computer-institutes","skill-training","music-classes","dance-classes","online-coaching","study-abroad-consultants","travel-agencies","tour-operators","taxi-services","car-rentals","resorts","hotels","homestays","yoga-centres","gyms","spa-wellness","restaurants","catering-services","bakeries","cloud-kitchens","juice-bars","cafes","ice-cream-parlours","food-trucks","wedding-caterers","event-caterers","wedding-planners","photography","videography","makeup-artists","bridal-studios","decoration","flower-shops","event-management","dj-services","sound-light"]);
+const knownCategory = slug => CATEGORY_SLUGS.has(slug) || Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, slug);
+// Legacy single-segment city names for the district hubs (DISTRICTS "also" names).
+const CITY_ALIASES = {"kochi":"ernakulam","calicut":"kozhikode","trivandrum":"thiruvananthapuram"};
 const DISTRICTS = [
   {slug:"ernakulam",name:"Ernakulam",also:"Kochi"},
   {slug:"thrissur",name:"Thrissur"},
@@ -154,7 +160,19 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  const districtMatch = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
  const categoriesMatch = path === '/categories';
  const categoryMatch = /^\/categories\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
- if (!isDirectory && !legacyMatch && !rootMatch && !categoriesMatch && !categoryMatch) return notFound();
+ const twoSegmentMatch = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+ if (!isDirectory && !legacyMatch && !rootMatch && !categoriesMatch && !categoryMatch && !twoSegmentMatch) return notFound();
+ // Legacy /:city/:category and city aliases redirect server-side (mirrors the
+ // client LegacyDirectoryRoute) so crawlers get a 301 instead of the SPA shell.
+ // /businesses/:slug and /categories/:category keep their own handlers below;
+ // /pay/:token is routed to the SPA by vercel.json before this function runs.
+ if (twoSegmentMatch && !legacyMatch && !categoryMatch) {
+  const place = twoSegmentMatch[1], category = twoSegmentMatch[2];
+  if (place === 'kerala' && knownCategory(category)) return redirect(`/directory?category=${category}`);
+  if (CITY_SLUGS.has(place) && knownCategory(category)) return redirect(`/directory?city=${place}&category=${category}`);
+  return notFound();
+ }
+ if (rootMatch && CITY_ALIASES[rootMatch[1]]) return redirect(`/${CITY_ALIASES[rootMatch[1]]}`);
  let records;
  try { records = await publishedRecords(env,fetcher,directoryStore); }
  catch { return {status:503,headers:{...headers,'Retry-After':'60'},body:document(shell,{title:'Directory temporarily unavailable | KDial',description:'Please try the KDial directory again shortly.',path:isDirectory?'/directory':path,content:'<h1>Directory temporarily unavailable</h1><p>Please try again shortly.</p>'})}; }
@@ -186,8 +204,9 @@ export async function renderDirectoryHttp({path,shell,env=process.env,fetcher=fe
  if (categoryMatch) {
   const slug = categoryMatch[1];
   const label = CATEGORY_LABELS[slug];
-  const mine = label ? records.filter(b => b.categorySlug === slug) : [];
-  if (!label || !mine.length) return notFound();
+  if (!label) { if (knownCategory(slug)) return redirect(`/directory?category=${slug}`); return notFound(); }
+  const mine = records.filter(b => b.categorySlug === slug);
+  if (!mine.length) return notFound();
   const dists = [...new Set(mine.map(b => b.district).filter(Boolean))];
   const locs = [...new Set(mine.map(b => b.locality).filter(Boolean))];
   const crumbTop = `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/categories">Categories</a> / <span>${escape(label)}</span></nav>`;

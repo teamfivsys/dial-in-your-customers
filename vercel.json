@@ -60,8 +60,12 @@
       "destination": "/api/directory-route?kdial_path=/categories/:category"
     },
     {
-      "source": "/:city/:category",
+      "source": "/pay/:token",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:city/:category",
+      "destination": "/api/directory-route?kdial_path=/:city/:category"
     },
     {
       "source": "/:slug",
