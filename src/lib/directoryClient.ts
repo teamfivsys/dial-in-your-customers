@@ -26,17 +26,26 @@ const listingSchema = z.array(z.object({
     photos:z.array(z.string().url().refine(v=>v.startsWith("https://"))),verified:z.boolean(),verifiedAt:z.string().nullish().transform(v=>v??undefined),status:z.literal("approved"),updatedAt:z.string().optional()
   }));
 export async function readPublishedListings(): Promise<Listing[]> {
-  let data: unknown;
-  if (import.meta.env.VITE_DIRECTORY_API_MODE === "hostinger-mysql") {
-    const response = await fetch("/api/v1/directory", {headers:{Accept:"application/json"},cache:"no-store"});
-    if (!response.ok) throw new Error("Listings could not be loaded. Please try again.");
-    data = await response.json();
-  } else {
-    const backend = await directoryBackend();
-    if (!backend) return [];
-    const result = await backend.rpc("kdial_public_listings");
-    if (result.error) throw new Error("Listings could not be loaded. Please try again.");
-    data = result.data;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      let data: unknown;
+      if (import.meta.env.VITE_DIRECTORY_API_MODE === "hostinger-mysql") {
+        const response = await fetch("/api/v1/directory", {headers:{Accept:"application/json"},cache:"no-store"});
+        if (!response.ok) throw new Error("Listings could not be loaded. Please try again.");
+        data = await response.json();
+      } else {
+        const backend = await directoryBackend();
+        if (!backend) return [];
+        const result = await backend.rpc("kdial_public_listings");
+        if (result.error) throw new Error("Listings could not be loaded. Please try again.");
+        data = result.data;
+      }
+      return listingSchema.parse(data ?? []) as Listing[];
+    } catch (err) {
+      lastError = err;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+    }
   }
-  return listingSchema.parse(data ?? []) as Listing[];
+  throw lastError instanceof Error ? lastError : new Error("Listings could not be loaded. Please try again.");
 }

@@ -129,7 +129,7 @@ const DIRECTORY_FAQ = [
 ];
 const faqJsonLd = () => ({"@type":"FAQPage",mainEntity:DIRECTORY_FAQ.map(([name,text]) => ({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))});
 const breadcrumbJsonLd = items => ({"@type":"BreadcrumbList",itemListElement:items.map((it,i) => ({"@type":"ListItem",position:i+1,name:it.name,...(it.item ? {item:it.item} : {})}))});
-function jsonLdScript(graph){ return `<script type="application/ld+json">${escape(JSON.stringify({"@context":"https://schema.org","@graph":graph}))}</script>`; }
+function jsonLdScript(graph){ const json=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029"); return `<script type="application/ld+json">${json}</script>`; }
 function listingCard(b, shortMap, index){
   const cat = CATEGORY_LABELS[b.categorySlug] || b.categorySlug;
   const link = `/${shortMap ? (shortMap.get(b.slug) ?? b.slug) : b.slug}`;
