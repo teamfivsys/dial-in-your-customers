@@ -91,7 +91,7 @@ function listingMetaDescription(b, catLabel, district) {
   const phone = phoneDigits(b.phone);
   const wa = phoneDigits(b.whatsapp);
   if (phone || wa) bits.push(phone && wa ? "phone and WhatsApp" : phone ? "phone" : "WhatsApp");
-  const tail = bits.length ? `View ${bits.join(" and ")} details and directions.` : "View address and directions on KDial.";
+  const tail = bits.length ? `View ${bits.join(", ")} details and directions.` : "View address and directions on KDial.";
   let text = `${lead} ${body} ${tail}`.replace(/\s+/g, " ").trim();
   if (text.length > 160) { const cut = text.slice(0, 160); text = cut.slice(0, cut.lastIndexOf(" ")).trimEnd() + "…"; }
   return text;
